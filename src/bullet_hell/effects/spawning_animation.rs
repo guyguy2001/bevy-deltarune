@@ -39,7 +39,7 @@ fn spawning_animation_behaviour(
             .set_alpha((0.).lerp(1., animation.animation_timer.fraction()));
 
         animation.animation_timer.tick(time.delta());
-        if animation.animation_timer.finished() {
+        if animation.animation_timer.is_finished() {
             commands.entity(entity).remove::<SpawningAnimation>();
         }
     }

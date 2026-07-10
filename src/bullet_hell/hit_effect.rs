@@ -24,7 +24,7 @@ impl Plugin for HitEffectPlugin {
 
 // TODO: This animation happens even when there's the invul component
 fn flash_on_damage(
-    mut reader: EventReader<DamageOccurredEvent>,
+    mut reader: MessageReader<DamageOccurredEvent>,
     mut color_query: Query<&MeshMaterial2d<ColorMaterial>>,
     materials: ResMut<Assets<ColorMaterial>>,
     mut commands: Commands,
@@ -49,7 +49,7 @@ fn flash_on_damage(
         );
         commands
             .entity(event.target_entity)
-            .insert(AssetAnimator::new(tween));
+            .insert((TweenAnim::new(tween), AnimTarget::asset(color_handle.id())));
     }
 }
 

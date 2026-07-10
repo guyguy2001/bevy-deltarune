@@ -28,20 +28,20 @@ impl LevelConfig {
 #[derive(Resource, Default)]
 pub struct CurrentLevelConfig(pub LevelConfig);
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct CombatFinishedEvent;
 
 impl Plugin for LevelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CurrentLevelConfig>() // TODO: There is no initial value :(
-            .add_event::<LevelFinishedEvent>()
-            .add_event::<CombatFinishedEvent>()
+            // .add_event::<LevelFinishedEvent>()
+            .add_message::<CombatFinishedEvent>()
             .add_systems(Update, (on_finished_combat, on_finished_animation));
     }
 }
 
 fn on_finished_combat(
-    mut combat_finished: EventReader<CombatFinishedEvent>,
+    mut combat_finished: MessageReader<CombatFinishedEvent>,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
     for _ in combat_finished.read() {
@@ -50,10 +50,10 @@ fn on_finished_combat(
 }
 
 fn on_finished_animation(
-    mut animation_finished: EventReader<AnimationFinishedEvent>,
-    mut level_finished: EventWriter<LevelFinishedEvent>,
+    mut animation_finished: MessageReader<AnimationFinishedEvent>,
+    mut commands: Commands,
 ) {
     for _ in animation_finished.read() {
-        level_finished.write(LevelFinishedEvent);
+        commands.trigger(LevelFinishedEvent);
     }
 }

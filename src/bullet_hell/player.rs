@@ -86,7 +86,7 @@ fn character_movement(
 
 fn player_death(
     health_query: Query<&Health, With<Player>>,
-    mut lose_event: EventWriter<LoseEvent>,
+    mut lose_event: MessageWriter<LoseEvent>,
 ) {
     for health in health_query.iter() {
         if health.health <= 0. {

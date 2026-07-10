@@ -1,7 +1,9 @@
 use std::fs;
 
+use bevy::camera::ScalingMode;
 use bevy::input::common_conditions::input_toggle_active;
-use bevy::{prelude::*, render::camera::ScalingMode, window::WindowMode};
+use bevy::window::WindowResolution;
+use bevy::{prelude::*, window::WindowMode};
 
 use avian2d::debug_render::PhysicsDebugPlugin;
 use avian2d::prelude::*;
@@ -47,7 +49,10 @@ fn main() {
             .set(WindowPlugin {
                 primary_window: Some(Window {
                     title: "Gems game".into(),
-                    resolution: game_config.window_size.into(),
+                    resolution: WindowResolution::new(
+                        game_config.window_size.x as u32,
+                        game_config.window_size.y as u32,
+                    ),
                     present_mode: bevy::window::PresentMode::AutoNoVsync,
                     mode: if game_config.fullscreen {
                         WindowMode::BorderlessFullscreen(MonitorSelection::Primary)
@@ -62,9 +67,7 @@ fn main() {
     )
     .add_plugins(PhysicsPlugins::new(FixedPostUpdate))
     .add_plugins(TweeningPlugin)
-    .add_plugins(EguiPlugin {
-        enable_multipass_for_primary_context: true,
-    })
+    .add_plugins(EguiPlugin::default())
     .add_plugins(WorldInspectorPlugin::new().run_if(input_toggle_active(false, KeyCode::Escape)))
     .insert_state::<AppState>(
         game_config

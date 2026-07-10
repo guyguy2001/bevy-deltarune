@@ -42,10 +42,7 @@ pub fn spawn_menu(mut commands: Commands, progress: Res<MetagameProgression>) {
                 builder.spawn(Node::default()).with_children(|builder| {
                     builder.spawn((
                         Text(name.into()),
-                        TextFont {
-                            font_size: 32.0,
-                            ..default()
-                        },
+                        TextFont ::from_font_size(32.0),
                         LevelText(i),
                     ));
                 });

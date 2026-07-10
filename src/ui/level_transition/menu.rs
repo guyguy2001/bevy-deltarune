@@ -17,7 +17,8 @@ pub struct LevelTransitionMenuPlugin;
 
 impl Plugin for LevelTransitionMenuPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<FinishedLevelTransitionEvent>()
+        app
+        // .add_message::<FinishedLevelTransitionEvent>()
             .init_resource::<ShopParameters>()
             .add_observer(enter_store)
             .add_systems(
@@ -67,11 +68,11 @@ struct ShopParameters {
 const MENU_ITEMS: [i32; 3] = [1, 2, 3];
 
 fn enter_store(
-    trigger: Trigger<EnterLevelTransitionEvent>,
+    transition: On<EnterLevelTransitionEvent>,
     mut shop_parameters: ResMut<ShopParameters>,
     mut state: ResMut<NextState<AppState>>,
 ) {
-    shop_parameters.shop_type = trigger.event().shop_type;
+    shop_parameters.shop_type = transition.event().shop_type;
     state.set(AppState::LevelTransition);
 }
 
@@ -147,7 +148,7 @@ fn spawn_level_transition_menu(world: &mut World) {
                     ..Default::default()
                 },
                 BackgroundColor(ui::palette::GRAY),
-                BorderColor(ui::palette::WHITE),
+                BorderColor::all(ui::palette::WHITE),
                 MultiChoiceButton {
                     on_selected: Some(pressed_system_id),
                     activate: activate_id,
@@ -195,11 +196,8 @@ fn spawn_level_transition_menu(world: &mut World) {
                     }
                     .into(),
                 ),
-                TextLayout::new_with_justify(JustifyText::Center),
-                TextFont {
-                    font_size: 64.,
-                    ..Default::default()
-                },
+                TextLayout::default().with_justify(Justify::Center),
+                TextFont::from_font_size(64.0),
                 Name::new("Header"),
             ))
             .id();
@@ -230,11 +228,8 @@ fn spawn_level_transition_menu(world: &mut World) {
         // Wrapping the text in description_div fixed it (TODO: open an issue)
         let description = world.spawn((
             Text(text.into()),
-            TextFont {
-                font_size: 32.0,
-                ..default()
-            },
-            TextLayout::new_with_justify(JustifyText::Center),
+            TextFont::from_font_size(32.0),
+            TextLayout::default().with_justify(Justify::Center),
             Name::new("Description"),
         ));
         let description = description.id();
@@ -280,7 +275,7 @@ fn despawn_level_transition_menu(
 fn register_menu(
     menu_query: Query<Entity, (With<MultiChoiceParent>, With<UpgradeSelectMenu>)>,
     mut menu_stack: ResMut<MenuStack>,
-    mut writer: EventWriter<SpawnedMenu>,
+    mut writer: MessageWriter<SpawnedMenu>,
 ) {
     let new_menu = menu_query.single().unwrap();
     menu_stack.push_menu(new_menu);
@@ -296,22 +291,21 @@ fn unregister_menu(
 }
 
 pub fn deactivate(In(entity): In<Entity>, mut border_query: Query<&mut BorderColor>) {
-    border_query.get_mut(entity).unwrap().0 = palette::DARK_GRAY;
+    *border_query.get_mut(entity).unwrap() = palette::DARK_GRAY.into();
 }
 
 pub fn activate(In(entity): In<Entity>, mut border_query: Query<&mut BorderColor>) {
-    border_query.get_mut(entity).unwrap().0 = palette::WHITE;
+    *border_query.get_mut(entity).unwrap() = palette::WHITE.into();
 }
 
 fn process_upgrade_and_go_to_next_level(
     In(menu_item_entity): In<Entity>,
     mut commands: Commands,
-    mut finished_event: EventWriter<FinishedLevelTransitionEvent>,
     upgrade_applier: Res<UpgradeApplier>,
     q_upgrade: Query<&UpgradeOption>,
 ) {
     if let Some(upgrade) = q_upgrade.get(menu_item_entity).unwrap().0.clone() {
         commands.run_system_with(upgrade_applier.apply_upgrade_to_all, upgrade);
     }
-    finished_event.write(FinishedLevelTransitionEvent);
+    commands.trigger(FinishedLevelTransitionEvent);
 }

@@ -61,10 +61,7 @@ fn spawn_timer(mut commands: Commands) {
         .with_children(|commands| {
             commands.spawn((
                 Text("5.00".into()),
-                TextFont {
-                    font_size: 32.0,
-                    ..default()
-                },
+                TextFont ::from_font_size(32.0),
                 LevelTimer::new(Duration::from_secs(10)),
                 Name::new("LevelTimer"),
             ));
@@ -73,7 +70,7 @@ fn spawn_timer(mut commands: Commands) {
 
 fn timer_behaviour(
     mut q_timer: Query<(&mut LevelTimer, &mut Text)>,
-    mut win_event: EventWriter<CombatFinishedEvent>,
+    mut win_event: MessageWriter<CombatFinishedEvent>,
     time: Res<Time>,
 ) {
     for (mut timer, mut text) in q_timer.iter_mut() {

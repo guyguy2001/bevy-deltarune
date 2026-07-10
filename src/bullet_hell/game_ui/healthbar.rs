@@ -48,7 +48,7 @@ pub fn spawn_healthbar(commands: &mut Commands, character_entity: Entity) {
                 position_type: PositionType::Absolute,
                 ..default()
             },
-            BorderColor(ui::palette::BLACK),
+            BorderColor::all(ui::palette::BLACK),
             Name::new("Healthbar"),
             children![(
                 Node {

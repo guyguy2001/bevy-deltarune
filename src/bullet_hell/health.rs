@@ -9,8 +9,8 @@ use crate::AppState;
 pub struct HealthPlugin;
 impl Plugin for HealthPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<TryDamageEvent>()
-            .add_event::<DamageOccurredEvent>()
+        app.add_message::<TryDamageEvent>()
+            .add_message::<DamageOccurredEvent>()
             .register_type::<Health>()
             .add_systems(
                 Update,
@@ -36,13 +36,13 @@ impl Health {
     }
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct TryDamageEvent {
     pub target_entity: Entity,
     pub damage: f32,
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct DamageOccurredEvent {
     pub target_entity: Entity,
     #[allow(dead_code)]
@@ -50,8 +50,8 @@ pub struct DamageOccurredEvent {
 }
 
 fn handle_damage(
-    mut reader: EventReader<TryDamageEvent>,
-    mut damage_occurred_writer: EventWriter<DamageOccurredEvent>,
+    mut reader: MessageReader<TryDamageEvent>,
+    mut damage_occurred_writer: MessageWriter<DamageOccurredEvent>,
     mut query: Query<(Entity, &mut Health, Has<Invulnerability>)>,
     mut commands: Commands,
 ) {

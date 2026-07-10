@@ -66,7 +66,7 @@ fn spawn_menu_ui(world: &mut World) {
                             justify_content: JustifyContent::Center,
                             ..default()
                         },
-                        BorderColor(if *button == Buttons::Start {
+                        BorderColor::all(if *button == Buttons::Start {
                             palette::GREEN
                         } else {
                             palette::BLACK
@@ -86,10 +86,7 @@ fn spawn_menu_ui(world: &mut World) {
                     .with_children(|commands| {
                         commands.spawn((
                             Text(button.to_string()),
-                            TextFont {
-                                font_size: 32.0,
-                                ..default()
-                            },
+                            TextFont::from_font_size(32.0),
                         ));
                     });
             }
@@ -97,15 +94,15 @@ fn spawn_menu_ui(world: &mut World) {
 }
 
 fn deactivate(In(entity): In<Entity>, mut border_query: Query<&mut BorderColor>) {
-    border_query.get_mut(entity).unwrap().0 = palette::BLACK;
+    *border_query.get_mut(entity).unwrap() = palette::BLACK.into();
 }
 
 fn activate(In(entity): In<Entity>, mut border_query: Query<&mut BorderColor>) {
-    border_query.get_mut(entity).unwrap().0 = palette::GREEN;
+    *border_query.get_mut(entity).unwrap() = palette::GREEN.into();
 }
 
-fn start_game(In(_entity): In<Entity>, mut start_game_event: EventWriter<StartGameEvent>) {
-    start_game_event.write(StartGameEvent);
+fn start_game(In(_entity): In<Entity>, mut commands: Commands) {
+    commands.trigger(StartGameEvent);
 }
 
 fn hide_menu(

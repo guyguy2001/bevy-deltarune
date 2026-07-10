@@ -90,20 +90,20 @@ pub fn spawn_bullet_in_pos(
 
 fn player_collision(
     mut commands: Commands,
-    mut contact_events: EventReader<CollisionStarted>,
+    mut contact_events: MessageReader<CollisionStart>,
     bullets: Query<(Entity, &Bullet)>,
     mut players: Query<Entity, With<Player>>,
-    mut damage_events: EventWriter<TryDamageEvent>,
+    mut damage_events: MessageWriter<TryDamageEvent>,
 ) {
     for event in contact_events.read() {
-        let CollisionStarted(entity1, entity2) = event;
+        let CollisionStart{ collider1, collider2 , ..} = event;
         // TODO: get this working with swapped entity orders???
-        println!("Collision: {entity1} {entity2}");
+        println!("Collision: {collider1} {collider2}");
         let (player_entity, (bullet_entity, bullet_component)) = if let (Ok(player), Ok(enemy)) =
-            (players.get_mut(*entity1), bullets.get(*entity2))
+            (players.get_mut(*collider1), bullets.get(*collider2))
         {
             (player, enemy)
-        } else if let (Ok(player), Ok(enemy)) = (players.get_mut(*entity2), bullets.get(*entity1)) {
+        } else if let (Ok(player), Ok(enemy)) = (players.get_mut(*collider2), bullets.get(*collider1)) {
             (player, enemy)
         } else {
             return;

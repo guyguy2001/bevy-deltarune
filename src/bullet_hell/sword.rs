@@ -3,6 +3,7 @@ use std::time::Duration;
 use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_inspector_egui::prelude::*;
+use bevy_tween::bevy_time_runner::TimeRunner;
 use bevy_tween::tween::TargetAsset;
 use bevy_tween::{combinator::*, prelude::*, tween_event_system};
 
@@ -13,13 +14,13 @@ pub struct SwordPlugin;
 
 impl Plugin for SwordPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(DefaultTweenPlugins)
-            .add_event::<TweenEvent<SwordAnimationEvent>>()
+        app.add_plugins(DefaultTweenPlugins::default())
+            .add_message::<TweenEvent<SwordAnimationEvent>>()
             .add_systems(
                 Update,
                 (
                     sword_animation_events,
-                    tween_event_system::<SwordAnimationEvent>,
+                    tween_event_system::<SwordAnimationEvent, TimeRunner>,
                 ),
             )
             .add_systems(FixedUpdate, bullet_collision);
@@ -113,7 +114,7 @@ pub fn spawn_sword(
 }
 
 fn sword_animation_events(
-    mut event: EventReader<TweenEvent<SwordAnimationEvent>>,
+    mut event: MessageReader<TweenEvent<SwordAnimationEvent>>,
     parent_query: Query<&ChildOf>,
     mut commands: Commands,
 ) {
@@ -127,31 +128,31 @@ fn sword_animation_events(
 
 fn bullet_collision(
     mut commands: Commands,
-    mut contact_events: EventReader<CollisionStarted>,
+    mut contact_events: MessageReader<CollisionStart>,
     names: Query<&Name>,
     bullets: Query<Entity, With<Bullet>>,
     swords: Query<Has<SwordAttack>>,
 ) -> Result {
     // TODO: How do I describe which entities will be destroyed by this? Just anything hittable and hostile?
     for event in contact_events.read() {
-        let CollisionStarted(entity1, entity2) = event;
+        let CollisionStart{ collider1, collider2, .. } = event;
         // TODO: get this working with swapped entity orders???
         let names = [
             names
-                .get(*entity1)
-                .map_or(format!("{entity1}"), ToString::to_string),
+                .get(*collider1)
+                .map_or(format!("{collider1}"), ToString::to_string),
             names
-                .get(*entity2)
-                .map_or(format!("{entity2}"), ToString::to_string),
+                .get(*collider2)
+                .map_or(format!("{collider2}"), ToString::to_string),
         ];
         println!("Sword collision {names:?}");
-        if swords.get(*entity1)? {
-            if let Ok(bullet_entity) = bullets.get(*entity2) {
+        if swords.get(*collider1)? {
+            if let Ok(bullet_entity) = bullets.get(*collider2) {
                 commands.entity(bullet_entity).despawn();
             }
         }
-        if swords.get(*entity2)? {
-            if let Ok(bullet_entity) = bullets.get(*entity1) {
+        if swords.get(*collider2)? {
+            if let Ok(bullet_entity) = bullets.get(*collider1) {
                 commands.entity(bullet_entity).despawn();
             }
         }

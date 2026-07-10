@@ -25,7 +25,7 @@ impl Plugin for DebugPlugin {
 
 fn apply_damage(
     player: Query<Entity, With<Player>>,
-    mut damage_writer: EventWriter<TryDamageEvent>,
+    mut damage_writer: MessageWriter<TryDamageEvent>,
     input: Res<ButtonInput<KeyCode>>,
 ) -> Result {
     if input.just_pressed(KeyCode::KeyR) {
@@ -37,7 +37,7 @@ fn apply_damage(
     Ok(())
 }
 
-fn skip_level(mut win_event: EventWriter<CombatFinishedEvent>, input: Res<ButtonInput<KeyCode>>) {
+fn skip_level(mut win_event: MessageWriter<CombatFinishedEvent>, input: Res<ButtonInput<KeyCode>>) {
     if input.just_pressed(KeyCode::KeyG) {
         win_event.write(CombatFinishedEvent);
     }

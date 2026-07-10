@@ -42,7 +42,7 @@ impl<'w, 's, Q: QueryData + 'static> MenuQueries<'w, 's, Q> {
 }
 
 impl<'w, 's, Q: ReadOnlyQueryData + 'static> MenuQueries<'w, 's, Q> {
-    pub fn get_selected_child(&self, menu_parent_entity: Entity) -> Q::Item<'_> {
+    pub fn get_selected_child(&self, menu_parent_entity: Entity) -> Q::Item<'_, 's> {
         let (name, children_component, multi_choice_parent) =
             self.q_menu_parent.get(menu_parent_entity).unwrap();
 
@@ -55,7 +55,7 @@ impl<'w, 's, Q: ReadOnlyQueryData + 'static> MenuQueries<'w, 's, Q> {
         self.q_menu_items.get(child_entity).expect(&error_message)
     }
 
-    pub fn get_all_children(&self, menu_parent_entity: Entity) -> Vec<Q::Item<'_>> {
+    pub fn get_all_children(&self, menu_parent_entity: Entity) -> Vec<Q::Item<'_, 's>> {
         let (_, children_component, _) = self.q_menu_parent.get(menu_parent_entity).unwrap();
 
         let child_entities = children_component.iter();
@@ -69,25 +69,24 @@ impl<'w, 's, Q: ReadOnlyQueryData + 'static> MenuQueries<'w, 's, Q> {
 }
 
 impl<'w, 's, Q: QueryData + 'static> MenuQueries<'w, 's, Q> {
-    pub fn get_selected_child_mut(&mut self, menu_parent_entity: Entity) -> Q::Item<'_> {
+    pub fn get_selected_child_mut(&mut self, menu_parent_entity: Entity) -> Q::Item<'_, 's> {
         let (_, children_component, multi_choice_parent) =
             self.q_menu_parent.get(menu_parent_entity).unwrap();
 
         // The unwrap is safe if and only if multi_choice_parent was defined to handle the given children.
 
-        self.q_menu_items
-            .get_mut(
-                *(children_component
+        let id = *(children_component
                     .get(multi_choice_parent.selected.index)
-                    .unwrap()),
-            )
+                    .unwrap());
+        self.q_menu_items
+            .get_mut(id)
             .unwrap()
     }
 
     pub fn get_multi_choice_parent_mut(
         &mut self,
         menu_parent_entity: Entity,
-    ) -> Mut<MultiChoiceParent> {
+    ) -> Mut<'_, MultiChoiceParent> {
         let (_, _, multi_choice_parent) = self.q_menu_parent.get_mut(menu_parent_entity).unwrap();
         multi_choice_parent
     }
@@ -98,7 +97,7 @@ pub struct MenuSystemPlugin;
 impl Plugin for MenuSystemPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<MenuStack>()
-            .add_event::<SpawnedMenu>()
+            .add_message::<SpawnedMenu>()
             .add_systems(Update, (select_action, activate_action, on_menu_spawned));
     }
 }
@@ -169,11 +168,11 @@ fn activate_action(
     }
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct SpawnedMenu(pub Entity);
 
 fn on_menu_spawned(
-    mut event: EventReader<SpawnedMenu>,
+    mut event: MessageReader<SpawnedMenu>,
     component_query: MenuQueries<(Entity, &MultiChoiceButton)>,
     mut commands: Commands,
 ) {

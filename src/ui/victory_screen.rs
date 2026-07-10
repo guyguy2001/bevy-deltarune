@@ -25,17 +25,14 @@ fn spawn_victory_popup(mut commands: Commands) {
                 ..default()
             },
             BackgroundColor(ui::palette::DARK_GRAY),
-            BorderColor(Color::BLACK),
+            BorderColor::all(Color::BLACK),
             z_index::POPUP_MENU,
             Name::new("Victory Screen"),
         ))
         .with_children(|commands| {
             commands.spawn((
                 Text("You Win!".into()),
-                TextFont {
-                    font_size: 32.0,
-                    ..default()
-                },
+                TextFont ::from_font_size(32.0),
             ));
         });
 }

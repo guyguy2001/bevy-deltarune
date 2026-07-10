@@ -204,19 +204,19 @@ fn laser_lifecycle(
 }
 
 fn laser_player_collision(
-    mut contact_events: EventReader<CollisionStarted>,
+    mut contact_events: MessageReader<CollisionStart>,
     lasers: Query<&Laser>,
     players: Query<Entity, With<Player>>,
-    mut damage_writer: EventWriter<TryDamageEvent>,
+    mut damage_writer: MessageWriter<TryDamageEvent>,
 ) {
     for event in contact_events.read() {
-        let CollisionStarted(entity1, entity2) = event;
+        let CollisionStart{collider1, collider2, ..} = event;
         // TODO: get this working with swapped entity orders???
-        println!("Collision: {entity1} {entity2}");
+        println!("Collision: {collider1} {collider2}");
         let (player_entity, bullet_component) =
-            if let (Ok(player), Ok(enemy)) = (players.get(*entity1), lasers.get(*entity2)) {
+            if let (Ok(player), Ok(enemy)) = (players.get(*collider1), lasers.get(*collider2)) {
                 (player, enemy)
-            } else if let (Ok(player), Ok(enemy)) = (players.get(*entity2), lasers.get(*entity1)) {
+            } else if let (Ok(player), Ok(enemy)) = (players.get(*collider2), lasers.get(*collider1)) {
                 (player, enemy)
             } else {
                 return;

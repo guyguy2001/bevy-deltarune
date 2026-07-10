@@ -7,7 +7,7 @@ use bevy_inspector_egui::InspectorOptions;
 pub fn plugin(app: &mut App) {
     app.register_type::<KinematicController>().add_systems(
         PhysicsSchedule,
-        kinematic_controller_collisions.in_set(NarrowPhaseSet::Last),
+        kinematic_controller_collisions.in_set(NarrowPhaseSystems::Last),
     );
 }
 

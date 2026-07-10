@@ -28,7 +28,7 @@ pub struct ColorMaterialRGBLens {
 }
 
 impl Lens<ColorMaterial> for ColorMaterialRGBLens {
-    fn lerp(&mut self, target: &mut dyn Targetable<ColorMaterial>, ratio: f32) {
+    fn lerp(&mut self, mut target: Mut<ColorMaterial>, ratio: f32) {
         let value = self.start.lerp(&self.end, ratio);
         target.color = value.with_alpha(target.color.alpha());
     }

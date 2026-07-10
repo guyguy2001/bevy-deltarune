@@ -54,7 +54,7 @@ fn abilities_activation(
         holder.cooldown.tick(time.delta());
         if input.just_pressed(KeyCode::Space) {
             println!("Ability");
-            if holder.cooldown.finished() {
+            if holder.cooldown.is_finished() {
                 holder.cooldown.reset();
                 commands.run_system_with(holder.ability.activate, entity);
             }

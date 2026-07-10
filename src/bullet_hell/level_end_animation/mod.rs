@@ -15,7 +15,7 @@ pub enum LevelEndAnimationState {
     PostAnimationsDelay,
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct AnimationFinishedEvent;
 
 #[derive(Resource)]
@@ -29,7 +29,7 @@ impl PostAnimationsDelayTimer {
 
 impl Plugin for LevelEndAnimationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<AnimationFinishedEvent>()
+        app.add_message::<AnimationFinishedEvent>()
             .insert_state(LevelEndAnimationState::Animations)
             .insert_resource(PostAnimationsDelayTimer::new())
             .add_systems(
@@ -70,7 +70,7 @@ fn check_for_animations_end(
 fn post_animations_delay(
     time: Res<Time>,
     mut timer: ResMut<PostAnimationsDelayTimer>,
-    mut events: EventWriter<AnimationFinishedEvent>,
+    mut events: MessageWriter<AnimationFinishedEvent>,
 ) {
     timer.0.tick(time.delta());
     if timer.0.just_finished() {

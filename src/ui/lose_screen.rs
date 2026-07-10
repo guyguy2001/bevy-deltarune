@@ -4,21 +4,21 @@ use crate::{utils::z_index, AppState};
 
 use super::palette;
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct LoseEvent;
 
 pub struct LoseScreenPlugin;
 
 impl Plugin for LoseScreenPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<LoseEvent>()
+        app.add_message::<LoseEvent>()
             .add_systems(Update, transition_to_defeat)
             .add_systems(OnEnter(AppState::Defeat), spawn_menu_ui);
     }
 }
 
 fn transition_to_defeat(
-    mut lose_event: EventReader<LoseEvent>,
+    mut lose_event: MessageReader<LoseEvent>,
     mut app_state: ResMut<NextState<AppState>>,
 ) {
     for _ in lose_event.read() {
@@ -41,17 +41,14 @@ fn spawn_menu_ui(mut commands: Commands) {
                 ..default()
             },
             BackgroundColor(palette::DARK_GRAY),
-            BorderColor(Color::BLACK),
+            BorderColor::all(Color::BLACK),
             z_index::POPUP_MENU,
             Name::new("Lose Screen"),
         ))
         .with_children(|commands| {
             commands.spawn((
                 Text("You Lose!".into()),
-                TextFont {
-                    font_size: 32.0,
-                    ..default()
-                },
+                TextFont::from_font_size(32.0),
             ));
         });
 }
